@@ -1,0 +1,32 @@
+image: gitpod/workspace-full:latest
+
+tasks:
+  - name: Setup ESP-IDF
+    init: |
+      echo "Setting up ESP-IDF..."
+      cd /workspace
+      if [ ! -d "esp-idf" ]; then
+        git clone --depth=1 https://github.com/espressif/esp-idf.git
+      fi
+      cd esp-idf
+      ./install.sh esp32
+      mkdir -p /workspace/project/main
+      if [ ! -f /workspace/project/CMakeLists.txt ]; then
+        cp /workspace/esp-idf/examples/get-started/hello_world/CMakeLists.txt /workspace/project/CMakeLists.txt
+      fi
+      if [ ! -f /workspace/project/main/main.c ]; then
+        echo '#include <stdio.h>\nvoid app_main(void){printf("ESP32 Ready\\n");}' > /workspace/project/main/main.c
+      fi
+    command: |
+      echo "Activating ESP-IDF..."
+      cd /workspace/esp-idf
+      source export.sh
+      echo "ESP-IDF is ready!"
+      cd /workspace/project
+      idf.py build
+
+vscode:
+  extensions:
+    - espressif.esp-idf-extension
+    - ms-vscode.cpptools
+    - ms-python.python
